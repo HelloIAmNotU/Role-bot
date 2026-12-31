@@ -115,7 +115,7 @@ class Roles(commands.Cog):
         newstring = string[:(index-1)] + string[nextline:]
 
         await msg.edit(view=EmbedView(myText=newstring))
-        await msg.clear_reactions(emoji)
+        await msg.clear_reaction(emoji)
 
         try:
             await db.connect()
