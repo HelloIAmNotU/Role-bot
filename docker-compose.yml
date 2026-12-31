@@ -14,7 +14,7 @@ services:
       context: .
       dockerfile: Database/Dockerfile
     env_file: .env
-    restart: unless-stopped
+    restart: always
     networks:
       - app-net
 

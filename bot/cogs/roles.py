@@ -78,7 +78,54 @@ class Roles(commands.Cog):
             return await interaction.response.send_message(view=EmbedView(myText="Unable to add message to database"),ephemeral=True)
         
         return await interaction.response.send_message(view=EmbedView(myText="Success!"),ephemeral=True)
-    
+
+    @group.command(name="remove",description="ADMINS ONLY: Removes a role from the role string")
+    async def remove(self, interaction: discord.Interaction, emoji: str):
+        if not interaction.user.guild_permissions.administrator:
+                    return await interaction.response.send_message(view=EmbedView(myText="This command is reserved for an administrator"),ephemeral=True)
+
+        try:
+            await db.connect()
+            record = await db.execute("SELECT * FROM messages WHERE guild_id = $1;",interaction.guild_id)
+            await db.close()
+        except:
+            return await interaction.response.send_message(view=EmbedView(myText="Unable to access to database"),ephemeral=True)
+        
+        if len(record) == 0:
+            return await interaction.response.send_message(view=EmbedView(myText="There is no role message in this server."),ephemeral=True)
+
+        roles = record[0]["role_ids"]
+        emojis = record[0]["emojis"]
+        
+        if emoji not in emojis:
+            return await interaction.response.send_message(view=EmbedView(myText="This emoji is not currently claimable."),ephemeral=True)
+
+        index = emojis.index(emoji)
+
+        emojis.pop(index)
+        roles.pop(index)
+
+        msg = await interaction.channel.fetch_message(record[0]["message_id"])
+
+        string = record[0]["message_content"]
+
+        index = string.index(emoji)
+        nextline = string.index("\n",index)
+
+        newstring = string[:(index-1)] + string[nextline:]
+
+        await msg.edit(view=EmbedView(myText=newstring))
+        await msg.clear_reactions(emoji)
+
+        try:
+            await db.connect()
+            await db.execute("DELETE FROM messages WHERE guild_id = $1", interaction.guild.id)
+            await db.execute("INSERT INTO messages (guild_id, message_id, message_content, emojis, role_ids) VALUES ($1, $2, $3, $4, $5);", interaction.guild_id, msg.id, string, emojis, roles)
+            await db.close()
+        except:
+            return await interaction.response.send_message(view=EmbedView(myText="Unable to add message to database"),ephemeral=True)
+        
+        return await interaction.response.send_message(view=EmbedView(myText="Success!"),ephemeral=True)
 
     @group.command(name="delete",description="ADMINS ONLY: Deletes the role string")
     async def delete(self, interaction: discord.Interaction):
