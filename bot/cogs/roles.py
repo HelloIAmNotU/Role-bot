@@ -120,7 +120,7 @@ class Roles(commands.Cog):
         try:
             await db.connect()
             await db.execute("DELETE FROM messages WHERE guild_id = $1", interaction.guild.id)
-            await db.execute("INSERT INTO messages (guild_id, message_id, message_content, emojis, role_ids) VALUES ($1, $2, $3, $4, $5);", interaction.guild_id, msg.id, string, emojis, roles)
+            await db.execute("INSERT INTO messages (guild_id, message_id, message_content, emojis, role_ids) VALUES ($1, $2, $3, $4, $5);", interaction.guild_id, msg.id, newstring, emojis, roles)
             await db.close()
         except:
             return await interaction.response.send_message(view=EmbedView(myText="Unable to add message to database"),ephemeral=True)
