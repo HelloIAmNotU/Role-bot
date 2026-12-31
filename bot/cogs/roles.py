@@ -110,9 +110,9 @@ class Roles(commands.Cog):
 
 
         index = string.index(emoji)
-        nextline = string.index("\n",index)
+        nextline = string.find("\n",index)
 
-        newstring = string[:(index-1)] + string[nextline:]
+        newstring = string[:(index-1)] + (string[nextline:] if nextline != -1 else "")
 
         await msg.edit(view=EmbedView(myText=newstring))
         await msg.clear_reaction(emoji)
