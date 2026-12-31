@@ -96,18 +96,18 @@ class Roles(commands.Cog):
 
         roles = record[0]["role_ids"]
         emojis = record[0]["emojis"]
+        string = record[0]["message_content"]
         
-        if emoji not in emojis:
+        if emoji not in string:
             return await interaction.response.send_message(view=EmbedView(myText="This emoji is not currently claimable."),ephemeral=True)
 
-        index = emojis.index(emoji)
-
-        emojis.pop(index)
-        roles.pop(index)
+        if emoji in emojis:
+            index = emojis.index(emoji)
+            emojis.pop(index)
+            roles.pop(index)
 
         msg = await interaction.channel.fetch_message(record[0]["message_id"])
 
-        string = record[0]["message_content"]
 
         index = string.index(emoji)
         nextline = string.index("\n",index)
